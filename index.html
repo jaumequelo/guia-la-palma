@@ -226,7 +226,7 @@ body.mapfs{overflow:hidden}
 .rmodes button[aria-pressed=true]{background:#2f7cf6;border-color:#2f7cf6;color:#fff}
 .rstat{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}.rstat b{color:var(--ink);font-size:16px}
 #rmap{height:min(360px,48vh)}
-.reload{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:max(12px,env(safe-area-inset-right));z-index:31;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(6,43,51,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}
+.reload{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:max(12px,env(safe-area-inset-right));z-index:31;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(6,43,51,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0;-webkit-appearance:none;appearance:none}
 .reload svg{width:21px;height:21px}.reload.spin svg{animation:rspin .8s linear infinite}
 @keyframes rspin{to{transform:rotate(360deg)}}
 body.mapfs .reload,body.sumopen .reload{display:none}
@@ -417,7 +417,7 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
 </style>
 </head>
 <body>
-<button type="button" class="reload" id="reload" aria-label="Actualizar la guía" title="Actualizar"></button>
+<button type="button" class="reload" id="reload" aria-label="Actualizar la guía" title="Actualizar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
 <header class="hero">
   <svg class="bgmap" id="bgmap" viewBox="0 0 300 420" aria-hidden="true"></svg>
   <div class="wrap">
@@ -479,7 +479,7 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
 
   <section class="view" id="v-info" aria-label="Información práctica">
     <div class="vh"><div><h2>Información práctica</h2><p>Lo básico para moverse por la isla.</p></div></div>
-    <div class="panel" style="margin-bottom:14px"><h4>Fecha de llegada</h4><p class="fine" style="margin:0 0 8px">Sirve para mostrar la previsión del tiempo de cada día. Se guarda solo en tu navegador.</p><input type="date" id="wxdate" class="dateinp"> <button type="button" class="copy" id="wxclear">Borrar</button></div><div class="panel" id="near" style="margin-bottom:14px"></div><div class="wallet" id="infocards"></div>
+    <div class="panel" style="margin-bottom:14px"><h4>Fecha de llegada</h4><p class="fine" style="margin:0 0 8px">Sirve para mostrar la previsión del tiempo de cada día. Se guarda solo en tu navegador.</p><input type="date" id="wxdate" class="dateinp"> <button type="button" class="copy" id="wxclear">Borrar</button><p class="fine" id="wxsaved" style="margin:8px 0 0;font-weight:600"></p></div><div class="panel" id="near" style="margin-bottom:14px"></div><div class="wallet" id="infocards"></div>
   </section>
 
   <section class="view" id="v-visitados" aria-label="Visitados">
@@ -498,7 +498,12 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
 </main>
 
 <script>
+/* si algo falla, avisarlo en pantalla para poder arreglarlo */
+(function(){let n=0;function show(msg){if(n++>2)return;const d=document.createElement('div');d.style.cssText='position:fixed;left:10px;right:10px;bottom:calc(80px + env(safe-area-inset-bottom));z-index:99999;background:#b42318;color:#fff;font:13px/1.35 -apple-system,sans-serif;padding:10px 12px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,.3)';d.textContent='Error en la guía: '+msg+' (toca para cerrar)';d.onclick=()=>d.remove();(document.body||document.documentElement).appendChild(d)}
+ window.addEventListener('error',e=>show((e.message||'')+(e.lineno?' · línea '+e.lineno:'')));window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&r.name==='AbortError')return;show(String(r&&r.message||r))})})();
+try{const u=new URL(location.href);if(u.searchParams.has('v')){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}}catch(e){}
 {
+const isoOf=(d,tz)=>{const o={year:'numeric',month:'2-digit',day:'2-digit'};if(tz)o.timeZone=tz;const p={};new Intl.DateTimeFormat('en-US',o).formatToParts(d).forEach(x=>p[x.type]=x.value);return p.year+'-'+p.month+'-'+p.day};
 const P={
  hotel:[28.6488,-17.7577,'Alojamiento (Los Cancajos)'],apt:[28.6265,-17.7556,'Aeropuerto'],sc:[28.6835,-17.7642,'Santa Cruz'],
  roque:[28.7543,-17.8851,'Roque de los Muchachos'],taz:[28.6413,-17.9446,'Puerto de Tazacorte'],llanos:[28.6585,-17.9182,'Los Llanos'],
@@ -984,7 +989,7 @@ let ccat='comidas',cfil='',cedit=null;
 const cc=document.getElementById('ccats'),cdate=document.getElementById('cdate');
 function drawCats(){cc.innerHTML=CCAT.map(([k,l,c])=>`<button type="button" role="radio" data-cat="${k}" aria-checked="${k===ccat}" style="--cc:${c}"><i></i>${l}</button>`).join('')}
 cc.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){ccat=b.dataset.cat;drawCats()}});
-const todayLocal=()=>new Intl.DateTimeFormat('en-CA').format(new Date());
+const todayLocal=()=>isoOf(new Date());
 const fmtCD=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 function costDayLabel(d){if(!d)return 'Sin fecha';let t=fmtCD.format(new Date(d+'T12:00:00Z'));if(START){for(let i=0;i<D.length;i++)if(addDays(START,i)===d)return D[i].k+' · '+t}return t.charAt(0).toUpperCase()+t.slice(1)}
 function costTotals(){const by={};CCAT.forEach(c=>by[c[0]]=0);let t=0;COST.forEach(x=>{t+=x.a;by[x.c]=(by[x.c]||0)+x.a});return {t:Math.round(t*100)/100,by}}
@@ -1017,7 +1022,7 @@ drawRestCount();
 
 /* resumen del viaje */
 const SO=document.createElement('div');SO.className='sumov';SO.id='sumov';SO.hidden=true;SO.setAttribute('role','dialog');SO.setAttribute('aria-label','Resumen del viaje');document.body.appendChild(SO);
-const isoLocal=t=>new Intl.DateTimeFormat('en-CA').format(new Date(t));
+const isoLocal=t=>isoOf(new Date(t));
 function restDay(n){const st=RE[n];if(START&&st&&st.t){const d=isoLocal(st.t);for(let i=0;i<D.length;i++)if(addDays(START,i)===d)return i}
  for(let i=0;i<D.length;i++)if((EAT[D[i].d]||[]).some(e=>e[0]===n))return i;return -1}
 function sumData(){
@@ -1114,7 +1119,7 @@ const WI={sun:'<circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M4.9 4.9l
  storm:'<path d="M6.5 14h11a4.5 4.5 0 0 0 .6-8.96A6 6 0 0 0 6.4 4.1 5 5 0 0 0 6.5 14Z"/><path d="m13 14-3 4h4l-3 4"/>'};
 const wxIcon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${WI[n]}</svg>`;
 const addDays=(s,n)=>{const d=new Date(s+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
-const todayISO=()=>{const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Atlantic/Canary'}).format(new Date());return p};
+const todayISO=()=>{try{return isoOf(new Date(),'Atlantic/Canary')}catch(e){return isoOf(new Date())}};
 const qs=new URLSearchParams(location.search).get('llegada');
 if(qs&&/^\d{4}-\d{2}-\d{2}$/.test(qs)){try{localStorage.setItem('lp-start',qs)}catch(e){}}
 let START=null;try{START=localStorage.getItem('lp-start')}catch(e){}
@@ -1208,12 +1213,12 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#share');i
 /* sin conexión */
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 /* botón actualizar: busca la última versión y recarga (los datos guardados se conservan) */
-{const rb=document.getElementById('reload');rb.innerHTML=I('refresh');
+{const rb=document.getElementById('reload');
  rb.addEventListener('click',async()=>{if(rb.classList.contains('spin'))return;rb.classList.add('spin');
   const wait=ms=>new Promise(r=>setTimeout(r,ms));
   try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update(),wait(4000)])}}catch(e){}
   try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.endsWith('-data')).map(k=>caches.delete(k)))}catch(e){}
-  await wait(300);location.reload()})}
+  await wait(200);const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href)})}
 {const ob=document.getElementById('offline');const u=()=>{ob.hidden=navigator.onLine};addEventListener('online',u);addEventListener('offline',u);u()}
 /* start */
 drawNear();
@@ -1224,17 +1229,22 @@ cur=st>=0&&st<8?st:0;
 if(!location.hash)history.replaceState(null,'','#dias');
 route();
 loadWx();
-document.addEventListener('change',e=>{if(e.target.id==='wxdate'){setStart(e.target.value);document.querySelectorAll('#wxdate').forEach(x=>x.value=e.target.value)}});
-document.getElementById('wxclear').addEventListener('click',()=>{setStart(null);document.querySelectorAll('#wxdate').forEach(x=>x.value='')});
+const okISO=v=>/^\d{4}-\d{2}-\d{2}$/.test(v||'');
+function startLbl(){const el=document.getElementById('wxsaved');if(!el)return;el.textContent=START?'Guardada: '+new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(START+'T12:00:00Z')):'Sin fecha guardada'}
+function saveStartFrom(v){if(!okISO(v)||v===START)return;setStart(v);try{localStorage.setItem('lp-asked','1')}catch(e){}document.querySelectorAll('#wxdate,#dlgdate').forEach(x=>{if(x.value!==v)x.value=v});startLbl()}
+['change','input','blur'].forEach(ev=>document.addEventListener(ev,e=>{const t=e.target;if(t&&(t.id==='wxdate'||t.id==='dlgdate'))saveStartFrom(t.value)},true));
+document.getElementById('wxclear').addEventListener('click',()=>{setStart(null);document.querySelectorAll('#wxdate').forEach(x=>x.value='');startLbl()});
+startLbl();
 {const di=document.querySelector('#v-info #wxdate');if(di&&START)di.value=START}
 renderWeek();drawFood();markToday();
 /* primera visita sin fecha de llegada: pedirla */
 {const dlg=document.getElementById('startdlg'),inp=document.getElementById('dlgdate');let asked=null;try{asked=localStorage.getItem('lp-asked')||sessionStorage.getItem('lp-asked')}catch(e){}
  const markAsked=()=>{try{localStorage.setItem('lp-asked','1')}catch(e){}};
  if(dlg&&!START&&!asked&&typeof dlg.showModal==='function'){inp.value=todayISO();setTimeout(()=>{try{dlg.showModal()}catch(e){}},400)}
- dlg&&dlg.addEventListener('close',markAsked);
- document.getElementById('startform').addEventListener('submit',e=>{markAsked();if(!inp.value)return;setStart(inp.value);document.querySelectorAll('#wxdate').forEach(x=>x.value=inp.value)});
- document.getElementById('dlglater').addEventListener('click',()=>{markAsked();dlg.close()});}
+ dlg&&dlg.addEventListener('close',()=>{markAsked();if(dlg.returnValue!=='later')saveStartFrom(inp.value)});
+ document.getElementById('startform').addEventListener('submit',e=>{markAsked();saveStartFrom(inp.value)});
+ document.getElementById('dlgok')&&document.getElementById('dlgok').addEventListener('click',()=>{markAsked();saveStartFrom(inp.value)});
+ document.getElementById('dlglater').addEventListener('click',()=>{markAsked();dlg.close('later')});}
 }
 </script>
 </body>
