@@ -50,10 +50,11 @@ button{font:inherit;color:inherit}
 
 /* tabs */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:light-dark(rgba(255,255,255,.9),rgba(7,26,31,.9));backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:680px;margin:0 auto;height:var(--tab)}
+.tabs nav{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));max-width:680px;margin:0 auto;height:var(--tab)}
 .tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mute)}
 .tabs a svg{width:22px;height:22px}
 .tabs a[aria-current=page]{color:var(--lava)}
+@media(max-width:899px){.tabs a{font-size:11px;letter-spacing:-.1px}}
 @media(min-width:900px){body{padding-bottom:40px}.tabs{position:sticky;top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line)}.tabs nav{height:56px;max-width:1120px;padding:0 max(4vw,16px);display:flex;gap:6px;align-items:center}.tabs a{flex-direction:row;font-size:15px;padding:8px 14px;border-radius:12px;gap:8px}.tabs a[aria-current=page]{background:var(--surf2)}.tabs a svg{width:18px;height:18px}}
 
 .view{display:none;padding:12px 0 10px}.view.on{display:block;animation:fade .25s ease-out}
@@ -377,6 +378,28 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
 .spend{columns:2 220px;font-size:14.5px;color:var(--mute);padding-left:18px;margin:0}
 .lmap.smap{height:340px}
 @media print{body.sumopen>*:not(#sumov){display:none!important}body.sumopen{padding:0}.sumov{position:static;overflow:visible}.sumbar{display:none}.shero{-webkit-print-color-adjust:exact;print-color-adjust:exact}.panel{box-shadow:none;break-inside:avoid}.srest,.sday{break-inside:avoid}}
+/* costes */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:760px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+.cform{display:grid;gap:12px}.cform [hidden]{display:none!important}.cf{display:grid;gap:5px}.cf>span{font-size:13.5px;font-weight:600;color:var(--mute)}
+.cf input[type=text]{min-height:48px;border-radius:12px;border:1px solid var(--line);padding:0 12px;font:16px Inter,sans-serif;background:var(--surf2);color:var(--ink)}
+#camt{font:700 22px Outfit,sans-serif}
+.ccats{display:flex;flex-wrap:wrap;gap:6px}
+.ccats button{min-height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surf2);color:var(--ink);font-weight:600;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.ccats button i,.cbar i,.crow .cd{width:10px;height:10px;border-radius:50%;background:var(--cc);flex:none}
+.ccats button[aria-checked=true]{background:var(--cc);border-color:var(--cc);color:#fff}.ccats button[aria-checked=true] i{background:#fff}
+.ctot{border-radius:18px;padding:16px;color:#fff;background:linear-gradient(135deg,#0c6e7d,#062b33);margin-bottom:14px}
+.ctot small{opacity:.85;font-size:13.5px}.ctot b{display:block;font:800 38px/1.1 Outfit,sans-serif;margin:2px 0 4px}
+.ctot span{font-size:14px;opacity:.9}
+.cbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;align-items:center;margin:8px 0;font-size:14.5px}
+.cbar .tr{grid-column:1/-1;height:8px;border-radius:5px;background:var(--surf2);overflow:hidden}.cbar .tr em{display:block;height:100%;background:var(--cc);border-radius:5px}
+.cbar b{font-variant-numeric:tabular-nums}
+.cday{margin-top:12px}.cday h3{font-size:15px;color:var(--mute);margin:0 0 6px;display:flex;justify-content:space-between}
+.crow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surf);margin-bottom:6px}
+.crow .ci{flex:1;min-width:0}.crow .ci b{display:block;font-size:15.5px;overflow-wrap:anywhere}.crow .ci small{color:var(--mute);font-size:13px}
+.crow .ca{font:700 17px Outfit,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.crow button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surf2);color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0}
+.crow button svg{width:17px;height:17px}
 </style>
 </head>
 <body>
@@ -420,6 +443,23 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
     <div class="filters" id="ffilters"></div>
     <div id="foodall"></div>
     <p class="fine">Horarios y cierres semanales cambian: confirmad en Maps antes de ir. El menú del día suele servirse de 14:00 a 16:00.</p>
+  </section>
+
+  <section class="view" id="v-costes" aria-label="Costes">
+    <div class="vh"><div><h2>Costes</h2><p>Apuntad cada gasto del viaje. Se guarda en este móvil.</p></div></div>
+    <div class="cgrid">
+    <div class="panel"><h4>Añadir gasto</h4>
+     <form id="cform" class="cform" autocomplete="off">
+      <label class="cf"><span>Cantidad (€)</span><input id="camt" type="text" inputmode="decimal" placeholder="0,00" required></label>
+      <label class="cf"><span>Concepto</span><input id="ccon" type="text" maxlength="80" placeholder="Ej.: gasolina, cena en Tazacorte…" required></label>
+      <div class="cf"><span>Categoría</span><div class="ccats" id="ccats" role="radiogroup" aria-label="Categoría"></div></div>
+      <label class="cf"><span>Fecha</span><input id="cdate" type="date" class="dateinp"></label>
+      <button class="btn" type="submit" id="csub">Añadir gasto</button><button class="btn ghost" type="button" id="ccancel" hidden>Cancelar edición</button>
+     </form></div>
+    <div class="panel"><div class="ctot" id="ctot"></div><div id="cbycat"></div></div>
+    </div>
+    <div class="filters" id="cfilt" style="margin-top:16px"></div>
+    <div id="clist"></div>
   </section>
 
   <section class="view" id="v-info" aria-label="Información práctica">
@@ -555,6 +595,8 @@ const ic={drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',cl
  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
  share:'<path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',
  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ pencil:'<path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/>',
+ euro:'<path d="M18 6.5A7 7 0 1 0 18 17.5M4 10h10M4 14h10"/>',
  flag:'<path d="M5 21V4m0 0h11l-2 4 2 4H5"/>',
  chev:'<path d="m6 9 6 6 6-6"/>',
  route:'<path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12-10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8"/>',
@@ -598,7 +640,7 @@ document.getElementById('bgmap').innerHTML=`<path d="${cpath}" fill="#fff"/>`;
 const today='';
 
 /* tabs + routing */
-const V=[['dias','Días','days'],['mapa','Mapa','map'],['visitados','Visitados','flag'],['comer','Comer','food'],['info','Info','help'],['preparar','Preparar','check']];
+const V=[['dias','Días','days'],['mapa','Mapa','map'],['visitados','Visitados','flag'],['comer','Comer','food'],['costes','Costes','euro'],['info','Info','help'],['preparar','Preparar','check']];
 const tabs=document.getElementById('tabs');
 tabs.innerHTML=V.map(v=>`<a href="#${v[0]}" data-v="${v[0]}">${I(v[2])}<span>${v[1]}</span></a>`).join('');
 let cur=0;
@@ -897,6 +939,41 @@ function drawFood(){const cu=Object.keys(RE).filter(n=>RE[n].c);fa.innerHTML=(cu
 ff.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fsel=+b.dataset.i;ff.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawFood()});
 drawFood();
 
+/* costes */
+const CCAT=[['viaje','Viaje','#3b6fd8'],['comidas','Comidas','#ff5a3c'],['excursiones','Excursiones','#2f8a4e'],['bebidas','Bebidas','#c98a12'],['extras','Extras','#7a5cc7']];
+const CCM=Object.fromEntries(CCAT.map(c=>[c[0],c]));
+let COST=[];try{COST=JSON.parse(localStorage.getItem('lp-costs')||'[]')}catch(e){}
+const saveCost=()=>{try{localStorage.setItem('lp-costs',JSON.stringify(COST))}catch(e){}};
+const eur=v=>new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(v);
+const parseAmt=t=>{t=String(t).trim().replace(/[€\s]/g,'');if(/,/.test(t))t=t.replace(/\./g,'').replace(',','.');const v=parseFloat(t);return isFinite(v)?Math.round(v*100)/100:NaN};
+let ccat='comidas',cfil='',cedit=null;
+const cc=document.getElementById('ccats'),cdate=document.getElementById('cdate');
+function drawCats(){cc.innerHTML=CCAT.map(([k,l,c])=>`<button type="button" role="radio" data-cat="${k}" aria-checked="${k===ccat}" style="--cc:${c}"><i></i>${l}</button>`).join('')}
+cc.addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(b){ccat=b.dataset.cat;drawCats()}});
+const todayLocal=()=>new Intl.DateTimeFormat('en-CA').format(new Date());
+const fmtCD=new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+function costDayLabel(d){if(!d)return 'Sin fecha';let t=fmtCD.format(new Date(d+'T12:00:00Z'));if(START){for(let i=0;i<D.length;i++)if(addDays(START,i)===d)return D[i].k+' · '+t}return t.charAt(0).toUpperCase()+t.slice(1)}
+function costTotals(){const by={};CCAT.forEach(c=>by[c[0]]=0);let t=0;COST.forEach(x=>{t+=x.a;by[x.c]=(by[x.c]||0)+x.a});return {t:Math.round(t*100)/100,by}}
+function drawCosts(){const {t,by}=costTotals(),mx=Math.max(...Object.values(by),0.01);
+ document.getElementById('ctot').innerHTML=`<small>Total del viaje</small><b>${eur(t)}</b><span>${COST.length} gasto${COST.length===1?'':'s'} · ${eur(t/2)} por persona (entre 2)</span>`;
+ document.getElementById('cbycat').innerHTML=CCAT.map(([k,l,c])=>`<div class="cbar" style="--cc:${c}"><i></i><span>${l}</span><b>${eur(by[k])}${t?` <small style="color:var(--mute);font-weight:500">${Math.round(by[k]/t*100)}%</small>`:''}</b><div class="tr"><em style="width:${(by[k]/mx*100).toFixed(1)}%"></em></div></div>`).join('');
+ document.getElementById('cfilt').innerHTML=COST.length?`<button type="button" data-f="" aria-pressed="${!cfil}">Todos</button>`+CCAT.filter(c=>by[c[0]]).map(([k,l])=>`<button type="button" data-f="${k}" aria-pressed="${cfil===k}">${l} · ${eur(by[k])}</button>`).join(''):'';
+ const list=COST.filter(x=>!cfil||x.c===cfil).slice().sort((a,b)=>(b.d||'').localeCompare(a.d||'')||b.id-a.id);
+ const groups={};list.forEach(x=>(groups[x.d||'']=groups[x.d||'']||[]).push(x));
+ document.getElementById('clist').innerHTML=list.length?Object.keys(groups).sort().reverse().map(d=>`<div class="cday"><h3><span>${costDayLabel(d)}</span><span>${eur(groups[d].reduce((a,x)=>a+x.a,0))}</span></h3>${groups[d].map(x=>{const c=CCM[x.c]||CCAT[4];return `<div class="crow" style="--cc:${c[2]}"><span class="cd"></span><div class="ci"><b>${esc(x.n)}</b><small>${c[1]}</small></div><span class="ca">${eur(x.a)}</span><button type="button" data-cedit="${x.id}" aria-label="Editar ${esc(x.n)}">${I('pencil')}</button><button type="button" data-cdel="${x.id}" aria-label="Borrar ${esc(x.n)}">×</button></div>`}).join('')}</div>`).join(''):'<p class="fine">Todavía no hay gastos apuntados.</p>';
+}
+function resetCForm(){cedit=null;document.getElementById('camt').value='';document.getElementById('ccon').value='';cdate.value=todayLocal();document.getElementById('csub').textContent='Añadir gasto';document.getElementById('ccancel').hidden=true}
+document.getElementById('cform').addEventListener('submit',e=>{e.preventDefault();const ai=document.getElementById('camt'),ni=document.getElementById('ccon');
+ const a=parseAmt(ai.value),n=ni.value.trim();if(!(a>0)){ai.focus();ai.setCustomValidity('Pon una cantidad válida');ai.reportValidity();setTimeout(()=>ai.setCustomValidity(''),1500);return}if(!n){ni.focus();return}
+ if(cedit){const x=COST.find(y=>y.id===cedit);if(x)Object.assign(x,{a,n,c:ccat,d:cdate.value})}else COST.push({id:Date.now(),a,n,c:ccat,d:cdate.value});
+ saveCost();resetCForm();drawCosts();ai.blur();ni.blur()});
+document.getElementById('ccancel').addEventListener('click',resetCForm);
+document.getElementById('cfilt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){cfil=b.dataset.f;drawCosts()}});
+document.getElementById('clist').addEventListener('click',e=>{
+ const d=e.target.closest('[data-cdel]');if(d){const x=COST.find(y=>y.id===+d.dataset.cdel);if(x&&confirm(`¿Borrar «${x.n}» (${eur(x.a)})?`)){COST=COST.filter(y=>y!==x);saveCost();if(cedit===x.id)resetCForm();drawCosts()}return}
+ const ed=e.target.closest('[data-cedit]');if(ed){const x=COST.find(y=>y.id===+ed.dataset.cedit);if(!x)return;cedit=x.id;document.getElementById('camt').value=String(x.a).replace('.',',');document.getElementById('ccon').value=x.n;cdate.value=x.d||'';ccat=x.c;drawCats();document.getElementById('csub').textContent='Guardar cambios';document.getElementById('ccancel').hidden=false;document.getElementById('cform').scrollIntoView({behavior:'smooth',block:'center'})}});
+drawCats();resetCForm();drawCosts();
+
 /* añadir restaurante propio */
 document.getElementById('raddf').addEventListener('submit',e=>{e.preventDefault();const i=document.getElementById('raddn'),n=i.value.trim();if(!n)return;
  const st=ensureRE(n);st.c=1;if(!st.t)st.t=Date.now();saveRE();addRL(n);i.value='';fsel=-1;ff.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.i==='-1'));drawFood();
@@ -921,6 +998,7 @@ function sumText(){const {vis,pend,rs,avg}=sumData();const L=[];
  D.forEach((x,i)=>{const v=vis.filter(p=>p[1]===i),r=rs.filter(q=>q.d===i),nt=(NOTES[x.d]||'').trim();if(!v.length&&!r.length&&!nt)return;
   L.push(`${x.k.toUpperCase()} · ${x.t}`);v.forEach(([k])=>L.push(`  ✓ ${P[k][2]}`));r.forEach(q=>L.push(`  🍽 ${q.n}${q.sc?` — ${starTxt(q.sc)} ${n1(q.sc)}`:''}`));if(nt)L.push('  📝 '+nt.replace(/\n/g,'\n     '));L.push('')});
  if(rs.length){L.push('RESTAURANTES');rs.forEach(q=>{const r=q.st.r||{};L.push(`• ${q.n}${q.sc?` (${n1(q.sc)}/5)`:''}${q.st.y?` · ¿Volveríamos? ${q.st.y}`:''}`);const cr=RCRIT.filter(([c])=>r[c]).map(([c,l])=>`${l} ${r[c]}`).join(' · ');if(cr)L.push('   '+cr);if(q.st.n)L.push('   '+q.st.n.replace(/\n/g,' '))});L.push('')}
+ if(COST.length){const {t,by}=costTotals();L.push('COSTES');CCAT.filter(c=>by[c[0]]).forEach(([k,l])=>L.push(`  ${l}: ${eur(by[k])}`));L.push(`  TOTAL: ${eur(t)} (${eur(t/2)} por persona)`,'')}
  if(pend.length){L.push('NOS QUEDÓ PENDIENTE');L.push(pend.map(([k])=>P[k][2]).join(', '))}
  return L.join('\n')}
 function openSummary(){const {vis,pend,rs,avg,best}=sumData();
@@ -930,11 +1008,12 @@ function openSummary(){const {vis,pend,rs,avg,best}=sumData();
  SO.innerHTML=`<div class="sumbar"><b>Resumen del viaje</b><button type="button" class="btn ghost" id="sumshare">${I('share')} Compartir</button><button type="button" class="btn ghost" id="sumprint">PDF</button><button type="button" class="btn" id="sumclose" aria-label="Cerrar">×</button></div>
  <div class="sumin">
  <div class="shero"><h2>La Palma</h2><p>${START?`${dayDate(0).full} – ${dayDate(D.length-1).full}`:'Vuestro viaje, día a día'}</p>
-  <div class="schips"><div><b>${vis.length}<small style="font-size:15px;opacity:.7">/${PL.length}</small></b><span>sitios visitados</span></div><div><b>${rs.length}</b><span>restaurantes</span></div><div><b>${avg?n1(avg):'–'}</b><span>nota media restaurantes</span></div><div><b>${D.filter(x=>(NOTES[x.d]||'').trim()).length}</b><span>días con notas</span></div></div></div>
+  <div class="schips"><div><b>${vis.length}<small style="font-size:15px;opacity:.7">/${PL.length}</small></b><span>sitios visitados</span></div><div><b>${rs.length}</b><span>restaurantes</span></div><div><b>${avg?n1(avg):'–'}</b><span>nota media restaurantes</span></div><div><b>${D.filter(x=>(NOTES[x.d]||'').trim()).length}</b><span>días con notas</span></div>${COST.length?`<div><b style="font-size:22px">${eur(costTotals().t)}</b><span>gastado en total</span></div>`:''}</div></div>
  ${vis.length||rs.some(q=>RKN[q.n])?`<div class="panel"><h4>Dónde habéis estado</h4><div class="lmap smap" id="summap"></div><p class="fine"><span class="dotv on"></span> sitio visitado <span class="dotv" style="background:#ff5a3c"></span> restaurante</p></div>`:''}
  ${bl?`<div class="panel"><h4>Lo mejor del viaje</h4><div class="sbest">${bl}</div></div>`:''}
  <div class="panel"><h4>Día a día</h4>${days||'<p class="fine">Todavía no habéis marcado nada. Usad los checks de cada sitio y restaurante.</p>'}</div>
  ${rs.length?`<div class="panel"><h4>Restaurantes</h4>${rs.map(q=>{const r=q.st.r||{};return `<div class="srest"><h4><span>${esc(q.n)}</span>${q.sc?`<span class="rsc">★ ${n1(q.sc)}</span>`:''}</h4>${RCRIT.some(([c])=>r[c])?`<table>${RCRIT.filter(([c])=>r[c]).map(([c,l])=>`<tr><td>${l}</td><td>${starTxt(r[c])}</td></tr>`).join('')}</table>`:''}${q.st.y?`<p class="fine" style="margin:6px 0 0">¿Volveríais? <b>${q.st.y}</b></p>`:''}${q.st.n?`<p class="nt">${esc(q.st.n)}</p>`:''}</div>`}).join('')}</div>`:''}
+ ${COST.length?(()=>{const {t,by}=costTotals();return `<div class="panel"><h4>Costes del viaje</h4>${CCAT.filter(c=>by[c[0]]).map(([k,l,c])=>`<div class="cbar" style="--cc:${c}"><i></i><span>${l}</span><b>${eur(by[k])}</b><div class="tr"><em style="width:${(by[k]/t*100).toFixed(1)}%"></em></div></div>`).join('')}<p style="margin:10px 0 0;font-size:16px"><b>Total: ${eur(t)}</b> · ${eur(t/2)} por persona</p></div>`})():''}
  ${pend.length?`<div class="panel"><h4>Os quedó pendiente (${pend.length})</h4><ul class="spend">${pend.map(([k])=>`<li>${esc(P[k][2])}</li>`).join('')}</ul><p class="fine">Excusa perfecta para volver.</p></div>`:''}
  </div>`;
  SO.hidden=false;SO.scrollTop=0;document.body.classList.add('sumopen');document.body.style.overflow='hidden';
