@@ -226,6 +226,10 @@ body.mapfs{overflow:hidden}
 .rmodes button[aria-pressed=true]{background:#2f7cf6;border-color:#2f7cf6;color:#fff}
 .rstat{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute)}.rstat b{color:var(--ink);font-size:16px}
 #rmap{height:min(360px,48vh)}
+.reload{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:max(12px,env(safe-area-inset-right));z-index:31;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(6,43,51,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:0}
+.reload svg{width:21px;height:21px}.reload.spin svg{animation:rspin .8s linear infinite}
+@keyframes rspin{to{transform:rotate(360deg)}}
+body.mapfs .reload,body.sumopen .reload{display:none}
 .totop{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(var(--tab) + env(safe-area-inset-bottom) + 14px);z-index:30;width:48px;height:48px;border-radius:50%;border:0;background:var(--lava);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.25);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .2s,transform .2s}
 .totop svg{width:22px;height:22px}.totop.show{opacity:1;transform:none;pointer-events:auto}
 @media(min-width:900px){.totop{bottom:24px;right:24px}}
@@ -413,6 +417,7 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
 </style>
 </head>
 <body>
+<button type="button" class="reload" id="reload" aria-label="Actualizar la guía" title="Actualizar"></button>
 <header class="hero">
   <svg class="bgmap" id="bgmap" viewBox="0 0 300 420" aria-hidden="true"></svg>
   <div class="wrap">
@@ -1202,6 +1207,13 @@ document.addEventListener('click',async e=>{const b=e.target.closest('#share');i
  tt.addEventListener('click',()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;scrollTo({top:0,behavior:rm?'auto':'smooth'})})}
 /* sin conexión */
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+/* botón actualizar: busca la última versión y recarga (los datos guardados se conservan) */
+{const rb=document.getElementById('reload');rb.innerHTML=I('refresh');
+ rb.addEventListener('click',async()=>{if(rb.classList.contains('spin'))return;rb.classList.add('spin');
+  const wait=ms=>new Promise(r=>setTimeout(r,ms));
+  try{if('serviceWorker' in navigator){const reg=await navigator.serviceWorker.getRegistration();if(reg)await Promise.race([reg.update(),wait(4000)])}}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.endsWith('-data')).map(k=>caches.delete(k)))}catch(e){}
+  await wait(300);location.reload()})}
 {const ob=document.getElementById('offline');const u=()=>{ob.hidden=navigator.onLine};addEventListener('online',u);addEventListener('offline',u);u()}
 /* start */
 drawNear();
@@ -1217,10 +1229,12 @@ document.getElementById('wxclear').addEventListener('click',()=>{setStart(null);
 {const di=document.querySelector('#v-info #wxdate');if(di&&START)di.value=START}
 renderWeek();drawFood();markToday();
 /* primera visita sin fecha de llegada: pedirla */
-{const dlg=document.getElementById('startdlg'),inp=document.getElementById('dlgdate');let asked=null;try{asked=sessionStorage.getItem('lp-asked')}catch(e){}
+{const dlg=document.getElementById('startdlg'),inp=document.getElementById('dlgdate');let asked=null;try{asked=localStorage.getItem('lp-asked')||sessionStorage.getItem('lp-asked')}catch(e){}
+ const markAsked=()=>{try{localStorage.setItem('lp-asked','1')}catch(e){}};
  if(dlg&&!START&&!asked&&typeof dlg.showModal==='function'){inp.value=todayISO();setTimeout(()=>{try{dlg.showModal()}catch(e){}},400)}
- document.getElementById('startform').addEventListener('submit',()=>{if(!inp.value)return;setStart(inp.value);document.querySelectorAll('#wxdate').forEach(x=>x.value=inp.value)});
- document.getElementById('dlglater').addEventListener('click',()=>{try{sessionStorage.setItem('lp-asked','1')}catch(e){}dlg.close()});}
+ dlg&&dlg.addEventListener('close',markAsked);
+ document.getElementById('startform').addEventListener('submit',e=>{markAsked();if(!inp.value)return;setStart(inp.value);document.querySelectorAll('#wxdate').forEach(x=>x.value=inp.value)});
+ document.getElementById('dlglater').addEventListener('click',()=>{markAsked();dlg.close()});}
 }
 </script>
 </body>
