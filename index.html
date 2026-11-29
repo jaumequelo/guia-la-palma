@@ -400,6 +400,16 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
 .crow .ca{font:700 17px Outfit,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .crow button{flex:none;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surf2);color:var(--mute);cursor:pointer;display:grid;place-items:center;padding:0}
 .crow button svg{width:17px;height:17px}
+/* fotos de cada sitio (Wikimedia Commons, se cargan al desplegar) */
+.pimg{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:2px 0 12px;scrollbar-width:none}
+.pimg::-webkit-scrollbar{display:none}
+.pimg:empty{display:none}
+.pimg a{position:relative;flex:none;width:min(78%,340px);aspect-ratio:3/2;border-radius:14px;overflow:hidden;background:var(--surf2);scroll-snap-align:start}
+.pimg a:only-child{width:100%;max-width:520px}
+.pimg img{width:100%;height:100%;object-fit:cover;display:block}
+.pimg small{position:absolute;left:0;right:0;bottom:0;padding:14px 8px 5px;font-size:10.5px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pimg .sk{flex:none;width:min(78%,340px);aspect-ratio:3/2;border-radius:14px;background:linear-gradient(90deg,var(--surf2),var(--line),var(--surf2));background-size:200% 100%;animation:skel 1.2s linear infinite}
+@keyframes skel{to{background-position:-200% 0}}
 </style>
 </head>
 <body>
@@ -876,6 +886,25 @@ document.addEventListener('click',e=>{if(e.target.closest('#locon'))startLoc();i
  else if(rem!=='0')try{navigator.permissions&&navigator.permissions.query({name:'geolocation'}).then(s=>{if(s.state==='granted')startLoc()}).catch(()=>{})}catch(e){}}
 
 
+/* fotos de los sitios: Wikimedia Commons (libres), solo al desplegar */
+const IMQ={sc:'Santa Cruz de La Palma',roque:'Roque de los Muchachos',taz:'Puerto de Tazacorte',llanos:'Los Llanos de Aridane',time:'Mirador El Time La Palma',sanan:'Volcán San Antonio Fuencaliente',sal:'Salinas de Fuencaliente',naos:'Puerto Naos',galga:'Cubo de La Galga',tilos:'Los Tilos La Palma',azul:'Charco Azul La Palma',fajana:'La Fajana Barlovento',paso:'El Paso La Palma',taj:'Tajogaite',cvis:'Centro de Visitantes Caldera de Taburiente',cumb:'La Cumbrecita',nieves:'Santuario Virgen de las Nieves La Palma',conc:'Mirador de La Concepción La Palma',belm:'Cueva de Belmaco',andenes:'Los Andenes La Palma',tazc:'Tazacorte',tene:'Volcán Teneguía',cverde:'Charco Verde La Palma',sbart:'Mirador San Bartolo La Palma',lagu:'Laguna de Barlovento',pino:'Ermita Virgen del Pino El Paso',mazo:'Villa de Mazo',chozas:'Lomo de las Chozas',balc:'Avenida Marítima Santa Cruz de La Palma',salaz:'Casa Salazar Santa Cruz de La Palma',plesp:'Plaza de España Santa Cruz de La Palma',stodom:'Plaza de Santo Domingo Santa Cruz de La Palma',sfran:'San Francisco Santa Cruz de La Palma',scat:'Castillo de Santa Catalina Santa Cruz de La Palma',barco:'Barco de la Virgen Santa Cruz de La Palma',poris:'Porís de Candelaria',plat:'Platanológico',nogal:'Playa de Nogales La Palma',espig:'Espigón Atravesado',echen:'Playa de Echentive',jable:'Llano del Jable',roques:'Mirador de los Roques La Palma'};
+let IMC={};try{IMC=JSON.parse(localStorage.getItem('lp-img')||'{}')}catch(e){}
+const IMBAD=/\b(map|mapa|plano|logo|escudo|coat|flag|bandera|diagram|locator|location|svg|ubicaci)/i;
+const stripH=t=>{const d=document.createElement('div');d.innerHTML=t||'';return (d.textContent||'').trim().replace(/\s+/g,' ')};
+async function commonsQ(params){const u='https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=url|mime|extmetadata&iiurlwidth=720&iiextmetadatafilter=Artist|LicenseShortName&'+params;
+ const r=await fetch(u);if(!r.ok)throw new Error('http');const j=await r.json();
+ return Object.values((j.query||{}).pages||{}).sort((a,b)=>(a.index||0)-(b.index||0)).map(pg=>{const ii=(pg.imageinfo||[])[0]||{},m=ii.extmetadata||{};return {t:pg.title,u:ii.thumburl,d:ii.descriptionurl,mime:ii.mime,a:stripH((m.Artist||{}).value).slice(0,60),l:((m.LicenseShortName||{}).value||'')}})
+  .filter(x=>x.u&&/jpeg|png|webp/.test(x.mime||'')&&!IMBAD.test(x.t))}
+async function loadImgs(k){const c=IMC[k];if(c&&Date.now()-c.t<30*864e5)return c.i;
+ let out=[];try{out=await commonsQ('generator=search&gsrnamespace=6&gsrlimit=8&gsrsearch='+encodeURIComponent(IMQ[k]))}catch(e){return null}
+ if(out.length<2&&P[k]){try{const g=await commonsQ(`generator=geosearch&ggsnamespace=6&ggslimit=8&ggsradius=400&ggscoord=${P[k][0]}|${P[k][1]}`);g.forEach(x=>{if(!out.some(y=>y.t===x.t))out.push(x)})}catch(e){}}
+ out=out.slice(0,4).map(({u,d,a,l})=>({u,d,a,l}));IMC[k]={t:Date.now(),i:out};try{localStorage.setItem('lp-img',JSON.stringify(IMC))}catch(e){}return out}
+async function fillImgs(box){if(box.dataset.done)return;box.dataset.done='1';const k=box.dataset.k;
+ box.innerHTML='<span class="sk"></span><span class="sk"></span>';
+ const im=await loadImgs(k);if(!im||!im.length){box.innerHTML='';if(!im)delete box.dataset.done;return}
+ const nm=esc(P[k][2]);box.innerHTML=im.map(x=>`<a href="${esc(x.d)}" target="_blank" rel="noopener" title="Ver la foto en Wikimedia Commons"><img src="${esc(x.u)}" alt="${nm}" loading="lazy" decoding="async" onerror="this.parentNode.remove()"><small>© ${esc(x.a||'Wikimedia Commons')}${x.l?' · '+esc(x.l):''}</small></a>`).join('')}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName!=='DETAILS'||!d.open)return;const b=d.querySelector(':scope>.more>.pimg');if(b)fillImgs(b)},true);
+
 /* notas */
 let NOTES={};try{NOTES=JSON.parse(localStorage.getItem('lp-notes')||'{}')}catch(e){}
 let ntm=null;document.addEventListener('input',e=>{if(e.target.id!=='dnote')return;NOTES[D[cur].d]=e.target.value;clearTimeout(ntm);ntm=setTimeout(()=>{try{localStorage.setItem('lp-notes',JSON.stringify(NOTES))}catch(err){}const s=document.getElementById('nsaved');if(s)s.textContent='Guardado'},400)});
@@ -893,7 +922,7 @@ function showDay(i,push=true){
  week.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-selected',j===i));
  const wb=week.children[i];if(wb&&wb.scrollIntoView)wb.scrollIntoView({block:'nearest',inline:'nearest'});
  const items=x.it.map(r=>{const k=r[3],key=!!r[4];const n=k&&order[k]?order[k]:(k&&(x.sub||[]).includes(k)?'·':'');const leaf=k&&(x.leaf||[]).includes(k);
-  const more=(r[2]?`<p>${r[2]}</p>`:'')+fichaHtml(k)+(k?`<div class="ctc"><a class="lnk" href="${mq(P[k][2]+', La Palma')}" target="_blank" rel="noopener">${I('map')} Abrir en Maps</a>${RKEY[k]?ctc(RKEY[k]):''}</div>`:'');
+  const more=(k&&IMQ[k]?`<div class="pimg" data-k="${k}"></div>`:'')+(r[2]?`<p>${r[2]}</p>`:'')+fichaHtml(k)+(k?`<div class="ctc"><a class="lnk" href="${mq(P[k][2]+', La Palma')}" target="_blank" rel="noopener">${I('map')} Abrir en Maps</a>${RKEY[k]?ctc(RKEY[k]):''}</div>`:'');
   const chk=k&&PLK.has(k)&&!/^Comida/.test(r[1])&&!chkSeen.has(k)&&(chkSeen.add(k),true);
   return `<li><span class="tm">${r[0]}</span><span class="dot${key?' f':''}${leaf?' g':''}">${key?'★':n}</span><details class="stop${key?' key':''}"><summary>${chk?`<button type="button" class="vchk" data-k="${k}" aria-pressed="${!!VIS[k]}" aria-label="Marcar ${esc(P[k][2])} como visitado">${I('check')}</button>`:''}<h4>${r[1]}</h4>${k&&k!=='hotel'&&k!=='apt'?`<button type="button" class="dist" data-k="${k}" title="Cómo llegar en Google Maps"></button>`:''}${key?`<span class="tag">${r[4]}</span>`:''}${more?I('chev','chev'):''}</summary>${more?`<div class="more">${more}</div>`:''}</details></li>`}).join('');
  const eatAll=(EAT[x.d]||[]),eat=eatAll.filter(e=>openOn(e,i)),eatOff=eatAll.filter(e=>!openOn(e,i));const dm=dayMap(x);
