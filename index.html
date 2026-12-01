@@ -283,6 +283,7 @@ a.rapp,.rapp summary{display:flex;gap:12px;align-items:center;padding:12px 14px;
 .fd summary::-webkit-details-marker{display:none}
 .fi{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in oklab,var(--lava) 15%,var(--surf));color:var(--lava)}
 .fi svg{width:20px;height:20px}
+.fi.xn{background:color-mix(in oklab,#d99a00 24%,var(--surf));color:#a87500;font:700 16px Outfit,sans-serif}
 .fd .nm{flex:1;display:flex;flex-direction:column}
 .fd .nm b{font-size:16px}.fd .nm small{color:var(--mute);font-size:13px}
 .ctc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;margin-top:6px}
@@ -450,6 +451,7 @@ footer{color:var(--mute);font-size:13px;padding:24px 0}
   <section class="view" id="v-mapa" aria-label="Mapa">
     <div class="vh"><div><h2>Mapa de la isla</h2><p>Todas las paradas, cada día en su color. Toca un día para mostrarlo u ocultarlo.</p></div></div>
     <div class="bigmap"><div class="panel"><div class="lwrap"><div class="lmap big" id="bigmap" role="region" aria-label="Mapa interactivo de La Palma"></div><button type="button" class="lfs" data-fs="bigmap" aria-label="Ver mapa a pantalla completa" title="Pantalla completa"><svg class="ic-o" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div></div><div class="legend" id="legend"></div></div>
+    <div id="extra"></div>
   </section>
 
   <section class="view" id="v-comer" aria-label="Comer">
@@ -763,7 +765,25 @@ const OUT=['día de llegada, en el alojamiento sobre las 20:15','≈6 h 30 (9:00
 const LV=[null,['Fácil','#2f8a4e'],['Media','#c98a12'],['Exigente','#d9532b']];
 let VIS={};try{VIS=JSON.parse(localStorage.getItem('lp-visited')||'{}')}catch(e){}
 const saveVis=()=>{try{localStorage.setItem('lp-visited',JSON.stringify(VIS))}catch(e){}};
-const PL=[];{const seen=new Set();D.forEach((x,i)=>[...x.stops,...(x.sub||[])].forEach(k=>{if(k==='hotel'||k==='apt'||seen.has(k))return;seen.add(k);PL.push([k,i])}))}
+/* otros sitios del norte y noroeste (fuera del plan de días) */
+const XC='#d99a00';
+const EX=[
+ ['pcumpl',28.8378,-17.7787,'Faro de Punta Cumplida','Barlovento · noreste','Faro de piedra del siglo XIX, el más antiguo de la isla, en la punta noreste sobre los acantilados.','A 5 min de La Fajana: encaja el mié 2 después de comer en La Gaviota. ≈50 min del hotel.'],
+ ['tosca',28.8235,-17.7725,'Mirador de La Tosca (dragos)','Barlovento · noreste','Mirador sobre un campo de dragos centenarios con el mar al fondo. Una de las fotos más típicas del norte.','Junto a la carretera, de camino a La Fajana: parada de 10 min el mié 2.'],
+ ['sandres',28.8050,-17.7675,'San Andrés (pueblo)','San Andrés y Sauces · noreste','Pueblito de calles empedradas y casas blancas junto al mar, con una de las iglesias más antiguas de la isla.','A 2 min del Charco Azul: paseo corto y llano al final del mié 2.'],
+ ['sbart',28.7350,-17.7420,'Mirador de San Bartolo','Puntallana · noreste','Mirador sobre la costa verde de Puntallana, con vistas al mar abierto y a los barrancos del noreste.','≈20 min del hotel, cerca del Mirador de Nogales.'],
+ ['zarza',28.8165,-17.9265,'Parque Cultural La Zarza y La Zarcita','Garafía · norte','Centro de interpretación y sendero corto entre laurisilva hasta los grabados rupestres en espiral de los benahoaritas.','Lejos: ≈1 h 30 del hotel por el túnel y la LP-1 norte, con muchas curvas. Comprobad el horario antes, cierra algunos días.'],
+ ['garafia',28.8340,-17.9975,'Santo Domingo de Garafía','Garafía · noroeste','El pueblo más aislado de la isla: plaza con su iglesia, molinos y acantilados sobre el mar.','≈1 h 40 del hotel. La bajada en coche al puerto es muy empinada: mejor ver los acantilados desde el pueblo.'],
+ ['tricias',28.7830,-17.9820,'Las Tricias y los dragos de Buracas','Garafía · noroeste','Sendero entre algunos de los dragos más bonitos de la isla, hasta las cuevas de Buracas con grabados antiguos.','Sendero de ≈1 h ida y vuelta, con la vuelta cuesta arriba. ≈1 h 20 del hotel.'],
+ ['pgorda',28.7740,-17.9770,'Puntagorda y su mercadillo','Puntagorda · noroeste','Pueblo entre almendros y pinos; su mercadillo agrícola es de los más famosos de la isla.','El mercadillo solo abre en fin de semana: comprobad el horario. ≈1 h 10 del hotel.'],
+ ['tijar',28.7005,-17.9555,'Tijarafe','Tijarafe · noroeste','Pueblo de medianías con iglesia del siglo XVI y vistas al mar, famoso por su Fiesta del Diablo.','≈1 h del hotel, 15 min al norte del Mirador El Time.']
+];
+EX.forEach(e=>{P[e[0]]=[e[1],e[2],e[3]]});
+const exName=i=>i<0?'Otros sitios':D[i].k;
+let onX=true;
+function drawExtra(){const el=document.getElementById('extra');if(!el)return;
+ el.innerHTML=`<div class="vh" style="margin-top:26px"><div><h2>Otros sitios · norte y noroeste</h2><p>No están en ningún día: por si os sobra tiempo o cambiáis algún plan. En el mapa van en amarillo, con su número.</p></div></div><div class="fcols">${EX.map((e,n)=>`<details class="fd"><summary><span class="fi xn">${n+1}</span><span class="nm"><b>${esc(e[3])}</b><small>${esc(e[4])}</small></span><button type="button" class="dist" data-k="${e[0]}" title="Cómo llegar en Google Maps"></button>${I('chev','chev')}</summary><div class="more"><p>${e[5]}</p><p><b>Práctico:</b> ${e[6]}</p><div class="ctc"><a class="lnk" href="${mq(e[3]+', La Palma')}" target="_blank" rel="noopener">${I('map')} Abrir en Maps</a></div></div></details>`).join('')}</div>`;refreshLoc()}
+const PL=[];{const seen=new Set();D.forEach((x,i)=>[...x.stops,...(x.sub||[])].forEach(k=>{if(k==='hotel'||k==='apt'||seen.has(k))return;seen.add(k);PL.push([k,i])}));EX.forEach(e=>{if(!seen.has(e[0])){seen.add(e[0]);PL.push([e[0],-1])}})}
 const PLK=new Set(PL.map(p=>p[0]));
 function toggleVis(k){if(VIS[k])delete VIS[k];else VIS[k]=Date.now();saveVis();if(typeof drawRestCount==='function')drawRestCount();document.querySelectorAll(`.vchk[data-k="${k}"],.vrow input[data-k="${k}"]`).forEach(el=>{if(el.tagName==='INPUT')el.checked=!!VIS[k];else el.setAttribute('aria-pressed',!!VIS[k])});drawVisited()}
 
@@ -814,11 +834,12 @@ function drawBigL(){
   const sl=L.polyline(pts,{color:x.c,weight:2,opacity:.5,dashArray:'5 6'}).addTo(o.layer);
   roadLine(drivePts(x)).then(line=>{if(!line||req!==bigReq)return;o.layer.removeLayer(sl);L.polyline(line,{color:x.c,weight:3.5,opacity:.9}).bindTooltip(`${x.k} · ${esc(x.t)}`,{sticky:true}).addTo(o.layer)});
   x.stops.forEach(k=>{if(k==='hotel')return;b.push([P[k][0],P[k][1]]);L.marker([P[k][0],P[k][1]],{icon:numIcon('',x.c,16)}).bindPopup(popup(k)+`<br><small>${x.k} · ${esc(x.t)}</small>`).addTo(o.layer)})});
+ if(onX)EX.forEach((e,n)=>{b.push([e[1],e[2]]);L.marker([e[1],e[2]],{icon:numIcon(n+1,XC,22)}).bindPopup(popup(e[0])+'<br><small>Otros sitios · fuera del plan</small>').addTo(o.layer)});
  o.pts=[[P.hotel[0],P.hotel[1]],...b];setTimeout(()=>fitL(o),80);
 }
 function drawVisL(){
  const o=lbase('vmap');if(!o)return;o.layer.clearLayers();
- PL.forEach(([k,i])=>{L.marker([P[k][0],P[k][1]],{icon:numIcon('',VIS[k]?'#2f8a4e':'#8a979a',VIS[k]?18:14)}).bindPopup(popup(k)+`<br><small>${D[i].k}${VIS[k]?' · visitado':''}</small>`).addTo(o.layer)});
+ PL.forEach(([k,i])=>{L.marker([P[k][0],P[k][1]],{icon:numIcon('',VIS[k]?'#2f8a4e':'#8a979a',VIS[k]?18:14)}).bindPopup(popup(k)+`<br><small>${exName(i)}${VIS[k]?' · visitado':''}</small>`).addTo(o.layer)});
  o.pts=PL.map(([k])=>[P[k][0],P[k][1]]);if(!o.fitted){setTimeout(()=>fitL(o),80);o.fitted=true}
 }
 function youL(){if(LOC&&fitPending){fitPending=false;setTimeout(()=>Object.values(LM).forEach(m=>{if(m&&m.el.offsetParent)fitL(m)}),50)}Object.values(LM).forEach(o=>{if(!o)return;o.you.clearLayers();if(!LOC)return;
@@ -973,9 +994,9 @@ dayEl.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouc
 /* big map */
 const on=D.map(()=>true);const big=document.getElementById('bigmap'),leg=document.getElementById('legend');
 function drawBig(){drawBigL()}
-leg.innerHTML=D.map((x,i)=>`<button class="lg" type="button" style="--c:${x.c}" data-i="${i}" aria-pressed="true"><i></i><span><b>${x.k}</b> · ${x.t}<br><small>${x.stops.filter(k=>k!=='hotel').map(k=>esc(P[k][2])).join(', ')}</small></span></button>`).join('');
-leg.addEventListener('click',e=>{const b=e.target.closest('.lg');if(!b)return;const i=+b.dataset.i;on[i]=!on[i];b.setAttribute('aria-pressed',on[i]);drawBig()});
-drawBig();refreshLoc();
+leg.innerHTML=D.map((x,i)=>`<button class="lg" type="button" style="--c:${x.c}" data-i="${i}" aria-pressed="true"><i></i><span><b>${x.k}</b> · ${x.t}<br><small>${x.stops.filter(k=>k!=='hotel').map(k=>esc(P[k][2])).join(', ')}</small></span></button>`).join('')+`<button class="lg" type="button" style="--c:${XC}" data-x="1" aria-pressed="true"><i></i><span><b>Otros sitios</b> · norte y noroeste<br><small>${EX.map(e=>esc(e[3])).join(', ')}</small></span></button>`;
+leg.addEventListener('click',e=>{const b=e.target.closest('.lg');if(!b)return;if(b.dataset.x){onX=!onX;b.setAttribute('aria-pressed',onX);drawBig();return}const i=+b.dataset.i;on[i]=!on[i];b.setAttribute('aria-pressed',on[i]);drawBig()});
+drawBig();drawExtra();refreshLoc();
 
 /* food view */
 const ff=document.getElementById('ffilters'),fa=document.getElementById('foodall');let fsel=-1;
@@ -1104,7 +1125,7 @@ function drawVisited(){
  document.getElementById('vprog').innerHTML=`<div class="vp"><b>${n}</b><span>de ${t} sitios</span></div><div class="bar"><i style="width:${(n/t*100).toFixed(1)}%"></i></div>`;
  let pins='';PL.forEach(([k,i])=>{const[px,py]=pj(P[k][0],P[k][1]);pins+=`<circle cx="${px}" cy="${py}" r="${VIS[k]?6:4.5}" fill="${VIS[k]?'var(--leaf)':'#8a979a'}" stroke="#fff" stroke-width="1.5"><title>${esc(P[k][2])}</title></circle>`});
  drawVisL();
- document.getElementById('vlist').innerHTML=(LOC&&vSort?`<div class="vgroup"><h3>Ordenados por cercanía</h3><ul>${[...PL].sort((a,b)=>DIST(a[0])-DIST(b[0])).map(([k,i])=>`<li class="vrow"><label><input type="checkbox" data-k="${k}" ${VIS[k]?'checked':''}><span><b>${esc(P[k][2])} <button type="button" class="dist" data-k="${k}" title="Cómo llegar en Google Maps"></button></b><small class="dd">${D[i].k} · ${esc(D[i].t)}</small>${VIS[k]?`<small>Visitado ${fmtD.format(new Date(VIS[k]))}</small>`:''}</span></label></li>`).join('')}</ul></div>`:'')+(LOC&&vSort?'':D.map((x,i)=>{const ps=PL.filter(p=>p[1]===i);if(!ps.length)return'';const dn=ps.filter(p=>VIS[p[0]]).length;
+ document.getElementById('vlist').innerHTML=(LOC&&vSort?`<div class="vgroup"><h3>Ordenados por cercanía</h3><ul>${[...PL].sort((a,b)=>DIST(a[0])-DIST(b[0])).map(([k,i])=>`<li class="vrow"><label><input type="checkbox" data-k="${k}" ${VIS[k]?'checked':''}><span><b>${esc(P[k][2])} <button type="button" class="dist" data-k="${k}" title="Cómo llegar en Google Maps"></button></b><small class="dd">${i<0?'Otros sitios · norte y noroeste':D[i].k+' · '+esc(D[i].t)}</small>${VIS[k]?`<small>Visitado ${fmtD.format(new Date(VIS[k]))}</small>`:''}</span></label></li>`).join('')}</ul></div>`:'')+(LOC&&vSort?'':[...D,{k:'Otros sitios',t:'norte y noroeste',c:XC,x:1}].map((x,i)=>{const ps=PL.filter(p=>p[1]===(x.x?-1:i));if(!ps.length)return'';const dn=ps.filter(p=>VIS[p[0]]).length;
   return `<div class="vgroup" style="--c:${x.c}"><h3><i></i>${x.k} · ${x.t}<small>${dn}/${ps.length}</small></h3><ul>${ps.map(([k])=>`<li class="vrow"><label><input type="checkbox" data-k="${k}" ${VIS[k]?'checked':''}><span><b>${esc(P[k][2])} <button type="button" class="dist" data-k="${k}" title="Cómo llegar en Google Maps"></button></b>${VIS[k]?`<small>Visitado ${fmtD.format(new Date(VIS[k]))}</small>`:''}</span></label></li>`).join('')}</ul></div>`}).join(''));
  refreshLoc();
 }
